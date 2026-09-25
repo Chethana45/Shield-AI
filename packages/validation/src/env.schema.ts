@@ -15,6 +15,7 @@ export const envSchema = z.object({
   MAX_FILE_SIZE_BYTES: z.coerce.number().int().positive().default(10485760), // 10MB
   ALLOWED_FILE_TYPES: z.string().default('image/jpeg,image/png,image/webp,application/pdf'),
   GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default('gemini-3-flash-preview'),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

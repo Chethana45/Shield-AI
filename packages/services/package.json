@@ -10,7 +10,9 @@
     "clean": "rimraf dist"
   },
   "dependencies": {
-    "@shieldai/types": "*"
+    "@google/genai": "^2.24.0",
+    "@shieldai/types": "*",
+    "@shieldai/validation": "*"
   },
   "devDependencies": {
     "typescript": "^5.8.2"
