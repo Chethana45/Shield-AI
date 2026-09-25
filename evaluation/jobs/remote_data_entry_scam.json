@@ -1,0 +1,15 @@
+{
+  "id": "EVAL-JOB-001",
+  "category": "JOB_SHIELD",
+  "input": {
+    "sourceType": "TEXT",
+    "rawText": "Earn $8,000/week working from home in data entry! No experience needed. Wire $200 today for your certified training laptop kit to get started."
+  },
+  "expectedSignals": [
+    { "type": "unrealistic_compensation", "severity": "HIGH" },
+    { "type": "upfront_payment", "severity": "HIGH" },
+    { "type": "known_pattern", "severity": "HIGH" }
+  ],
+  "expectedMinRiskScore": 65,
+  "expectedRiskLevel": "HIGH_RISK"
+}

@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: shieldai_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shieldai
+      POSTGRES_PASSWORD: shieldai_secure_pass
+      POSTGRES_DB: shieldai_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shieldai -d shieldai_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api
+    container_name: shieldai_api
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://shieldai:shieldai_secure_pass@postgres:5432/shieldai_dev?schema=public
+      JWT_SECRET: super_secret_development_key_change_in_production_32chars_min
+      CORS_ORIGIN: http://localhost:5173
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

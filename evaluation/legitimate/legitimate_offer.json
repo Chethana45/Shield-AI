@@ -1,0 +1,11 @@
+{
+  "id": "EVAL-LEGIT-001",
+  "category": "JOB_SHIELD",
+  "input": {
+    "sourceType": "TEXT",
+    "rawText": "Hi Alex, thank you for completing the technical round at Acme Corp. We would like to invite you for a final conversation with our engineering director next Tuesday. Please find our office address and meeting link on our official portal."
+  },
+  "expectedSignals": [],
+  "expectedMaxRiskScore": 20,
+  "expectedRiskLevel": "LOW_RISK"
+}

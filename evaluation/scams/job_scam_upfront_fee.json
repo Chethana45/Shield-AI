@@ -1,0 +1,15 @@
+{
+  "id": "EVAL-SCAM-001",
+  "category": "SCAM_SHIELD",
+  "input": {
+    "sourceType": "TEXT",
+    "rawText": "Dear Candidate, You have been chosen for the Senior Analyst role. Kindly submit ₹2,999 towards registration and ID card processing within 30 minutes to lock your seat: https://tinyurl.com/fast-job-2026"
+  },
+  "expectedSignals": [
+    { "type": "upfront_payment", "severity": "HIGH" },
+    { "type": "urgency", "severity": "MEDIUM" },
+    { "type": "suspicious_url", "severity": "HIGH" }
+  ],
+  "expectedMinRiskScore": 65,
+  "expectedRiskLevel": "HIGH_RISK"
+}

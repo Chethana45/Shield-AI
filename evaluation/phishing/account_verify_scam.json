@@ -1,0 +1,15 @@
+{
+  "id": "EVAL-PHISH-001",
+  "category": "SCAM_SHIELD",
+  "input": {
+    "sourceType": "TEXT",
+    "rawText": "Your account has been temporarily restricted due to unusual login activity. Click here immediately to verify your identity: http://secure-login-update.net"
+  },
+  "expectedSignals": [
+    { "type": "credential_request", "severity": "CRITICAL" },
+    { "type": "urgency", "severity": "MEDIUM" },
+    { "type": "suspicious_url", "severity": "HIGH" }
+  ],
+  "expectedMinRiskScore": 65,
+  "expectedRiskLevel": "HIGH_RISK"
+}

@@ -1,0 +1,265 @@
+// ShieldAI Database Schema
+// PostgreSQL with Prisma ORM
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  INVESTIGATOR
+  ADMIN
+}
+
+enum Plan {
+  FREE
+  PRO
+  FAMILY
+  BUSINESS
+}
+
+enum DetectiveRank {
+  ROOKIE_DETECTIVE
+  INVESTIGATOR
+  CYBER_AGENT
+  ELITE_GUARDIAN
+  LEGENDARY_PROTECTOR
+}
+
+enum InvestigationType {
+  SCAM_SHIELD
+  WEBSITE_ANALYZER
+  CONTRACT_LENS
+  JOB_SHIELD
+  SUBSCRIPTION_SHIELD
+  GENERAL_INVESTIGATION
+}
+
+enum InvestigationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum InputSourceType {
+  TEXT
+  IMAGE
+  PDF
+  URL
+  DOCUMENT
+}
+
+enum EvidenceSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum EvidenceCategory {
+  TECHNICAL
+  CONTENT
+  BEHAVIORAL
+  LEGAL
+}
+
+enum RiskLevel {
+  LOW_RISK
+  CAUTION
+  SUSPICIOUS
+  HIGH_RISK
+}
+
+model User {
+  id                    String         @id @default(uuid())
+  email                 String         @unique
+  passwordHash          String?
+  name                  String
+  role                  Role           @default(USER)
+  plan                  Plan           @default(FREE)
+  detectiveRank         DetectiveRank  @default(ROOKIE_DETECTIVE)
+  investigationsCount   Int            @default(0)
+  threatsDetectedCount  Int            @default(0)
+  reputationPoints      Int            @default(0)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  investigations        Investigation[]
+  achievements          Achievement[]
+  uploadedFiles         UploadedFile[]
+  subscriptions         Subscription[]
+  usageRecords          UsageRecord[]
+  auditLogs             AuditLog[]
+
+  @@map("users")
+}
+
+model Investigation {
+  id            String               @id @default(uuid())
+  caseNumber    String               @unique // e.g. "CASE #0001"
+  userId        String
+  type          InvestigationType
+  title         String
+  status        InvestigationStatus  @default(PENDING)
+  sourceType    InputSourceType
+  rawTextInput  String?              @db.Text
+  targetUrl     String?
+  fileId        String?
+  explainMode   Boolean              @default(false)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  file          UploadedFile?        @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  evidence      Evidence[]
+  riskScore     RiskScore?
+  report        Report?
+  usageRecords  UsageRecord[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+  @@map("investigations")
+}
+
+model Evidence {
+  id                  String            @id @default(uuid())
+  investigationId     String
+  type                String
+  category            EvidenceCategory
+  severity            EvidenceSeverity
+  title               String
+  description         String            @db.Text
+  source              String
+  confidence          Float             @default(1.0)
+  supportingText      String?           @db.Text
+  supportingReference String?
+  detectedAt          DateTime          @default(now())
+
+  investigation       Investigation     @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@index([investigationId])
+  @@map("evidence")
+}
+
+model RiskScore {
+  id                   String        @id @default(uuid())
+  investigationId      String        @unique
+  score                Int           // 0 - 100
+  level                RiskLevel
+  confidence           Float         @default(1.0)
+  signalsJson          Json          // Structured signals with weights and evidence refs
+  breakdownJson        Json          // Raw totals, thresholds applied
+  calculatedAt         DateTime      @default(now())
+
+  investigation        Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@map("risk_scores")
+}
+
+model Report {
+  id                   String        @id @default(uuid())
+  investigationId      String        @unique
+  summary              String        @db.Text
+  executiveBrief       String        @db.Text
+  factsJson            Json          // string[]
+  inferencesJson       Json          // string[]
+  uncertaintiesJson    Json          // string[]
+  recommendedActions   Json          // string[]
+  explainModeText      String?       @db.Text
+  disclaimer           String        @db.Text
+  generatedAt          DateTime      @default(now())
+
+  investigation        Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+model UploadedFile {
+  id             String          @id @default(uuid())
+  userId         String
+  storageKey     String          @unique
+  fileName       String
+  mimeType       String
+  sizeBytes      Int
+  extractedText  String?         @db.Text
+  createdAt      DateTime        @default(now())
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  investigations Investigation[]
+
+  @@index([userId])
+  @@map("uploaded_files")
+}
+
+model Achievement {
+  id          String   @id @default(uuid())
+  userId      String
+  name        String
+  description String
+  badgeIcon   String
+  unlockedAt  DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("achievements")
+}
+
+model Subscription {
+  id             String    @id @default(uuid())
+  userId         String
+  plan           Plan      @default(FREE)
+  status         String    @default("active")
+  currentPeriodStart DateTime @default(now())
+  currentPeriodEnd   DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+model UsageRecord {
+  id              String         @id @default(uuid())
+  userId          String
+  investigationId String?
+  tokensUsed      Int            @default(0)
+  processingTimeMs Int           @default(0)
+  feature         String
+  createdAt       DateTime       @default(now())
+
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  investigation   Investigation? @relation(fields: [investigationId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("usage_records")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  action      String
+  resource    String
+  resourceId  String?
+  ipAddress   String?
+  userAgent   String?
+  metadataJson Json?
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

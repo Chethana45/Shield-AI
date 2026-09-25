@@ -1,0 +1,14 @@
+{
+  "id": "EVAL-CONTRACT-001",
+  "category": "CONTRACT_LENS",
+  "input": {
+    "sourceType": "TEXT",
+    "rawText": "Section 9.3: This agreement shall automatically renew for successive 12-month terms unless written notice is received via certified mail 90 days prior. Early termination is subject to a mandatory penalty fee of $500."
+  },
+  "expectedSignals": [
+    { "type": "auto_renewal", "severity": "MEDIUM" },
+    { "type": "cancellation_penalty", "severity": "HIGH" }
+  ],
+  "expectedMinRiskScore": 35,
+  "expectedRiskLevel": "CAUTION"
+}

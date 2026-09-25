@@ -1,0 +1,15 @@
+{
+  "id": "EVAL-SUB-001",
+  "category": "SUBSCRIPTION_SHIELD",
+  "input": {
+    "sourceType": "TEXT",
+    "rawText": "Free 7-Day Trial converts automatically into a 24-month non-cancelable commitment at $89/month. Cancellation requests require in-person appearance with notary at headquarters."
+  },
+  "expectedSignals": [
+    { "type": "auto_renewal", "severity": "HIGH" },
+    { "type": "cancellation_penalty", "severity": "HIGH" },
+    { "type": "hidden_fee", "severity": "MEDIUM" }
+  ],
+  "expectedMinRiskScore": 60,
+  "expectedRiskLevel": "SUSPICIOUS"
+}

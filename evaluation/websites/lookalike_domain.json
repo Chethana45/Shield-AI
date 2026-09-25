@@ -1,0 +1,15 @@
+{
+  "id": "EVAL-WEB-001",
+  "category": "WEBSITE_ANALYZER",
+  "input": {
+    "sourceType": "URL",
+    "url": "https://secure-paypa1-login.com/auth"
+  },
+  "expectedSignals": [
+    { "type": "domain_anomaly", "severity": "HIGH" },
+    { "type": "impersonation", "severity": "HIGH" },
+    { "type": "suspicious_url", "severity": "HIGH" }
+  ],
+  "expectedMinRiskScore": 70,
+  "expectedRiskLevel": "HIGH_RISK"
+}
