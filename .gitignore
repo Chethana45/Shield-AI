@@ -13,6 +13,7 @@ dist/
 build/
 .vite/
 out/
+*.tsbuildinfo
 
 # Environment and secrets - NEVER COMMIT SECRETS
 .env
