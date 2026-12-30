@@ -20,7 +20,7 @@ export const corsMiddleware: RequestHandler = cors({
     // Allow requests with no origin (like mobile apps or curl/Postman)
     if (!origin) return callback(null, true);
 
-    const allowedOrigins = env.CORS_ORIGIN.split(',').map(o => o.trim());
+    const allowedOrigins = env.CORS_ORIGIN.split(',').map((o: string) => o.trim());
     if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
       return callback(null, true);
     }

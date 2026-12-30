@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
         node-version: [20.x, 22.x]
 
@@ -31,6 +32,9 @@ jobs:
       - name: Generate Prisma Client
         run: npm run prisma:generate
 
+      - name: Build Shared Packages
+        run: npm run build:packages
+
       - name: Run ESLint
         run: npm run lint
 
@@ -39,6 +43,10 @@ jobs:
 
       - name: Run Test Suites
         run: npm test
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://shieldai:test@localhost:5432/shieldai_test?schema=public
+          JWT_SECRET: test_secret_key_for_ci_runs_min_32_characters
 
       - name: Build Packages & Apps
         run: npm run build

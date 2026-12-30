@@ -8,11 +8,23 @@ export class HealthController {
   public async getHealth(_req: Request, res: Response): Promise<void> {
     let dbStatus: 'connected' | 'disconnected' | 'disabled' = 'connected';
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      // Fast heartbeat query
-      await prisma.$queryRaw`SELECT 1`;
+      // Fast heartbeat query with bounded timeout so /health never hangs
+      const queryPromise = prisma.$queryRaw`SELECT 1`;
+      // Prevent unhandled rejection if timeout wins the race
+      queryPromise.catch(() => undefined);
+
+      await Promise.race([
+        queryPromise,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('DB healthcheck timeout')), 1500);
+        }),
+      ]);
     } catch {
       dbStatus = 'disconnected';
+    } finally {
+      if (timer) clearTimeout(timer);
     }
 
     const isHealthy = dbStatus === 'connected';

@@ -2,6 +2,28 @@ import { describe, it, expect } from 'vitest';
 import { DeterministicRiskEngine } from '@shieldai/truthlens';
 import { Evidence } from '@shieldai/types';
 
+function makeEvidence(
+  id: string,
+  type: Evidence['type'],
+  category: Evidence['category'],
+  severity: Evidence['severity'],
+  title: string,
+  description: string,
+  source: Evidence['source'] = 'TEXT_PARSER',
+): Evidence {
+  return {
+    id,
+    type,
+    category,
+    severity,
+    title,
+    description,
+    source,
+    confidence: 1.0,
+    detectedAt: new Date().toISOString(),
+  };
+}
+
 describe('TruthLens Deterministic Risk Engine', () => {
   const engine = new DeterministicRiskEngine();
 
@@ -14,50 +36,10 @@ describe('TruthLens Deterministic Risk Engine', () => {
 
   it('accumulates signal weights and assigns correct risk levels', () => {
     const sampleEvidence: Evidence[] = [
-      {
-        id: 'ev_1',
-        type: 'upfront_payment',
-        category: 'CONTENT',
-        severity: 'HIGH',
-        title: 'Upfront Payment Request',
-        description: 'Demanded ₹2999 fee before registration',
-        source: 'TEXT_PARSER',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
-      {
-        id: 'ev_2',
-        type: 'urgency',
-        category: 'BEHAVIORAL',
-        severity: 'MEDIUM',
-        title: 'Artificial Urgency',
-        description: 'Demanded payment within 15 minutes',
-        source: 'TEXT_PARSER',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
-      {
-        id: 'ev_3',
-        type: 'suspicious_url',
-        category: 'TECHNICAL',
-        severity: 'HIGH',
-        title: 'Suspicious Domain Link',
-        description: 'Unverified shortlink',
-        source: 'TEXT_PARSER',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
-      {
-        id: 'ev_4',
-        type: 'missing_company_information',
-        category: 'CONTENT',
-        severity: 'MEDIUM',
-        title: 'Missing Company Information',
-        description: 'No registered office or corporate email',
-        source: 'CONTENT_ANALYSIS',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
+      makeEvidence('ev_1', 'upfront_payment', 'CONTENT', 'HIGH', 'Upfront Payment Request', 'Demanded ₹2999 fee before registration'),
+      makeEvidence('ev_2', 'urgency', 'BEHAVIORAL', 'MEDIUM', 'Artificial Urgency', 'Demanded payment within 15 minutes'),
+      makeEvidence('ev_3', 'suspicious_url', 'TECHNICAL', 'HIGH', 'Suspicious Domain Link', 'Unverified shortlink'),
+      makeEvidence('ev_4', 'missing_company_information', 'CONTENT', 'MEDIUM', 'Missing Company Information', 'No registered office or corporate email', 'CONTENT_ANALYSIS'),
     ];
 
     const result = engine.calculateRisk(sampleEvidence);
@@ -71,61 +53,11 @@ describe('TruthLens Deterministic Risk Engine', () => {
 
   it('caps risk score at 100 max and marks as HIGH_RISK', () => {
     const heavyEvidence: Evidence[] = [
-      {
-        id: 'ev_1',
-        type: 'upfront_payment',
-        category: 'CONTENT',
-        severity: 'HIGH',
-        title: 'Upfront payment',
-        description: 'test',
-        source: 'TEXT_PARSER',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
-      {
-        id: 'ev_2',
-        type: 'credential_request',
-        category: 'CONTENT',
-        severity: 'CRITICAL',
-        title: 'Password request',
-        description: 'test',
-        source: 'TEXT_PARSER',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
-      {
-        id: 'ev_3',
-        type: 'suspicious_url',
-        category: 'TECHNICAL',
-        severity: 'HIGH',
-        title: 'Phishing domain',
-        description: 'test',
-        source: 'TEXT_PARSER',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
-      {
-        id: 'ev_4',
-        type: 'identity_mismatch',
-        category: 'CONTENT',
-        severity: 'HIGH',
-        title: 'Impersonation mismatch',
-        description: 'test',
-        source: 'TEXT_PARSER',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
-      {
-        id: 'ev_5',
-        type: 'known_pattern',
-        category: 'BEHAVIORAL',
-        severity: 'HIGH',
-        title: 'Known fraud syndicate pattern',
-        description: 'test',
-        source: 'TEXT_PARSER',
-        confidence: 1.0,
-        detectedAt: new Date().toISOString(),
-      },
+      makeEvidence('ev_1', 'upfront_payment', 'CONTENT', 'HIGH', 'Upfront payment', 'test'),
+      makeEvidence('ev_2', 'credential_request', 'CONTENT', 'CRITICAL', 'Password request', 'test'),
+      makeEvidence('ev_3', 'suspicious_url', 'TECHNICAL', 'HIGH', 'Phishing domain', 'test'),
+      makeEvidence('ev_4', 'identity_mismatch', 'CONTENT', 'HIGH', 'Impersonation mismatch', 'test'),
+      makeEvidence('ev_5', 'known_pattern', 'BEHAVIORAL', 'HIGH', 'Known fraud syndicate pattern', 'test'),
     ];
 
     // 25 + 25 + 25 + 20 + 15 = 110 -> capped to 100

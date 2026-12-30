@@ -201,15 +201,14 @@ describe('Gemini AI Provider & TruthLens Reasoning Integration', () => {
   });
 
   describe('5. TruthLens Reasoning Engine Integration with Fallback', () => {
-    it('executes reasoning engine with deterministic fallback when AI provider is unconfigured', async () => {
-      const engine = new TruthLensReasoningEngine(); // No AI provider
-      const report = await engine.generateReport({
+    function makeReasoningInput(extractedUrls: string[] = []) {
+      return {
         content: {
-          sourceType: 'TEXT',
+          sourceType: 'TEXT' as const,
           normalizedText: sampleInput.rawText,
           wordCount: 12,
           characterCount: 95,
-          extractedUrls: ['https://tinyurl.com/fake-job'],
+          extractedUrls,
           extractedEmails: [],
           extractedPhones: [],
           hasSuspiciousUnicode: false,
@@ -218,7 +217,14 @@ describe('Gemini AI Provider & TruthLens Reasoning Integration', () => {
         evidence: sampleInput.detectedEvidence,
         riskScore: sampleInput.calculatedRisk,
         explainMode: true,
-      });
+      };
+    }
+
+    it('executes reasoning engine with deterministic fallback when AI provider is unconfigured', async () => {
+      const engine = new TruthLensReasoningEngine(); // No AI provider
+      const report = await engine.generateReport(
+        makeReasoningInput(['https://tinyurl.com/fake-job']),
+      );
 
       expect(report.summary).toContain('Deterministic analysis identified 2 risk signals');
       expect(report.facts.length).toBeGreaterThan(0);
@@ -242,22 +248,7 @@ describe('Gemini AI Provider & TruthLens Reasoning Integration', () => {
       };
 
       const engine = new TruthLensReasoningEngine(mockAIProvider);
-      const report = await engine.generateReport({
-        content: {
-          sourceType: 'TEXT',
-          normalizedText: sampleInput.rawText,
-          wordCount: 12,
-          characterCount: 95,
-          extractedUrls: [],
-          extractedEmails: [],
-          extractedPhones: [],
-          hasSuspiciousUnicode: false,
-          metadata: {},
-        },
-        evidence: sampleInput.detectedEvidence,
-        riskScore: sampleInput.calculatedRisk,
-        explainMode: true,
-      });
+      const report = await engine.generateReport(makeReasoningInput());
 
       expect(mockAIProvider.generateInvestigationReasoning).toHaveBeenCalledTimes(1);
       expect(report.summary).toBe('Mocked Gemini reasoning analysis.');
